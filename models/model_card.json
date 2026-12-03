@@ -1,0 +1,205 @@
+{
+  "model": "road_scope_mobilenetv2",
+  "task": "Road surface damage classification of a cropped damage area (4 classes)",
+  "architecture": "MobileNetV2 (ImageNet weights) + GlobalAveragePooling2D + Dropout(0.3) + Dense(4, softmax)",
+  "files": {
+    "keras": "road_scope_mobilenetv2.keras",
+    "tflite": "road_scope_mobilenetv2.tflite"
+  },
+  "classes": [
+    {
+      "index": 0,
+      "code": "D00",
+      "name_en": "Longitudinal Crack",
+      "name_th": "รอยแตกตามยาว"
+    },
+    {
+      "index": 1,
+      "code": "D10",
+      "name_en": "Transverse Crack",
+      "name_th": "รอยแตกตามขวาง"
+    },
+    {
+      "index": 2,
+      "code": "D20",
+      "name_en": "Alligator Crack",
+      "name_th": "รอยแตกหนังจระเข้"
+    },
+    {
+      "index": 3,
+      "code": "D40",
+      "name_en": "Pothole",
+      "name_th": "หลุมบ่อ"
+    }
+  ],
+  "input": {
+    "shape": [
+      224,
+      224,
+      3
+    ],
+    "batch_shape": [
+      null,
+      224,
+      224,
+      3
+    ],
+    "color_order": "RGB",
+    "dtype": "float32",
+    "value_range": [
+      -1.0,
+      1.0
+    ],
+    "expected_content": "a cropped damage area (like the training crops), not a full road photo"
+  },
+  "preprocessing": [
+    {
+      "step": 1,
+      "op": "decode",
+      "detail": "JPEG/PNG -> HxWx3 uint8 RGB with TensorFlow (tf.io.decode_image, channels=3; alpha dropped, grayscale expanded). EXIF orientation is NOT applied."
+    },
+    {
+      "step": 2,
+      "op": "letterbox_resize",
+      "size": 224,
+      "keep_aspect_ratio": true,
+      "method": "bilinear",
+      "antialias": true,
+      "pad_color_rgb": [
+        0,
+        0,
+        0
+      ],
+      "pad_position": "centered (odd extra pixel bottom/right)",
+      "detail": "tf.image.resize_with_pad(img, 224, 224, method='bilinear', antialias=True); longer side -> 224, no stretching"
+    },
+    {
+      "step": 3,
+      "op": "round",
+      "detail": "round to whole pixel values 0-255 (training cached uint8 images)"
+    },
+    {
+      "step": 4,
+      "op": "mobilenet_v2.preprocess_input",
+      "formula": "x / 127.5 - 1",
+      "output_range": [
+        -1,
+        1
+      ]
+    },
+    {
+      "step": 5,
+      "op": "add_batch_dim",
+      "output_shape": [
+        1,
+        224,
+        224,
+        3
+      ]
+    }
+  ],
+  "reference_implementation": "road_scope_preprocessing.prepare_image (identical to src/preprocessing.py)",
+  "output": {
+    "type": "softmax probabilities",
+    "length": 4,
+    "order": [
+      "D00",
+      "D10",
+      "D20",
+      "D40"
+    ],
+    "prediction": "argmax; confidence = max probability"
+  },
+  "low_confidence_threshold": 0.5,
+  "low_confidence_note": "Default 0.5 from the project spec (not tuned; the test set was never used for thresholds). Below it: show 'low confidence, please check manually'.",
+  "test_metrics": {
+    "n_images": 3753,
+    "accuracy": 0.8854,
+    "macro_f1": 0.8891,
+    "per_class": {
+      "D00": {
+        "precision": 0.8771,
+        "recall": 0.8372,
+        "f1": 0.8567,
+        "support": 989
+      },
+      "D10": {
+        "precision": 0.8977,
+        "recall": 0.9532,
+        "f1": 0.9247,
+        "support": 663
+      },
+      "D20": {
+        "precision": 0.8792,
+        "recall": 0.8799,
+        "f1": 0.8795,
+        "support": 1257
+      },
+      "D40": {
+        "precision": 0.8937,
+        "recall": 0.8969,
+        "f1": 0.8953,
+        "support": 844
+      }
+    },
+    "confusion_matrix": {
+      "rows_true_cols_pred": [
+        "D00",
+        "D10",
+        "D20",
+        "D40"
+      ],
+      "counts": [
+        [
+          828,
+          25,
+          99,
+          37
+        ],
+        [
+          11,
+          632,
+          12,
+          8
+        ],
+        [
+          73,
+          33,
+          1106,
+          45
+        ],
+        [
+          32,
+          14,
+          41,
+          757
+        ]
+      ]
+    }
+  },
+  "validation_macro_f1": 0.8925,
+  "training": {
+    "dataset": "RDD2022 (India, Czech, Japan; train folders with labels), crops of bounding boxes",
+    "split": "70/15/15 grouped by source photo (no leakage), seed 42",
+    "selected_lr": 5e-05,
+    "lr_selection": "highest validation Macro F1 (test set not used)",
+    "training_date": "2026-11-23",
+    "tensorflow_version": "2.21.0",
+    "keras_version": "3.15.1",
+    "params": 2263108
+  },
+  "inference_time_ms_per_image": {
+    "GPU: NVIDIA GeForce RTX 4050 Laptop GPU": 25.64,
+    "CPU: AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD": 14.24
+  },
+  "tflite_conversion_check": {
+    "file": "road_scope_mobilenetv2.tflite",
+    "converter": "TFLiteConverter.from_keras_model",
+    "quantization": "none (float32)",
+    "size_mb": 8.49,
+    "check_images": 50,
+    "same_class": 50,
+    "max_abs_prob_diff": 1.6e-05
+  },
+  "exported_on": "2026-11-23T18:21:51"
+}

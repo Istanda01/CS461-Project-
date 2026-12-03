@@ -1,0 +1,9 @@
+{
+  "version": "road_scope_mobilenetv2 (TF/Keras)",
+  "experiment": "road_scope_mobilenetv2",
+  "framework": "tensorflow/keras",
+  "model_file": "models/road_scope_mobilenetv2.keras",
+  "preprocessing": "letterbox_224_uint8_round",
+  "low_confidence_threshold": 0.5,
+  "checkpoint_sha256": "e9b3382351f218a1198eb1c8481501c8e5daf9b61c6faf0db9dbca7702c9b325"
+}

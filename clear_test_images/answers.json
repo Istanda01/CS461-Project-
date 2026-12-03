@@ -1,0 +1,110 @@
+[
+  {
+    "file": "D00_01.jpg",
+    "true_class": "D00",
+    "thai_name": "รอยแตกตามแนวยาว",
+    "source_image": "India_003201.jpg"
+  },
+  {
+    "file": "D00_02.jpg",
+    "true_class": "D00",
+    "thai_name": "รอยแตกตามแนวยาว",
+    "source_image": "India_000524.jpg"
+  },
+  {
+    "file": "D00_03.jpg",
+    "true_class": "D00",
+    "thai_name": "รอยแตกตามแนวยาว",
+    "source_image": "India_007460.jpg"
+  },
+  {
+    "file": "D00_04.jpg",
+    "true_class": "D00",
+    "thai_name": "รอยแตกตามแนวยาว",
+    "source_image": "India_002487.jpg"
+  },
+  {
+    "file": "D00_05.jpg",
+    "true_class": "D00",
+    "thai_name": "รอยแตกตามแนวยาว",
+    "source_image": "India_006607.jpg"
+  },
+  {
+    "file": "D10_01.jpg",
+    "true_class": "D10",
+    "thai_name": "รอยแตกตามแนวขวาง",
+    "source_image": "Czech_002409.jpg"
+  },
+  {
+    "file": "D10_02.jpg",
+    "true_class": "D10",
+    "thai_name": "รอยแตกตามแนวขวาง",
+    "source_image": "India_000862.jpg"
+  },
+  {
+    "file": "D10_03.jpg",
+    "true_class": "D10",
+    "thai_name": "รอยแตกตามแนวขวาง",
+    "source_image": "India_007132.jpg"
+  },
+  {
+    "file": "D20_01.jpg",
+    "true_class": "D20",
+    "thai_name": "รอยแตกแบบหนังจระเข้",
+    "source_image": "India_002411.jpg"
+  },
+  {
+    "file": "D20_02.jpg",
+    "true_class": "D20",
+    "thai_name": "รอยแตกแบบหนังจระเข้",
+    "source_image": "India_004421.jpg"
+  },
+  {
+    "file": "D20_03.jpg",
+    "true_class": "D20",
+    "thai_name": "รอยแตกแบบหนังจระเข้",
+    "source_image": "India_001059.jpg"
+  },
+  {
+    "file": "D20_04.jpg",
+    "true_class": "D20",
+    "thai_name": "รอยแตกแบบหนังจระเข้",
+    "source_image": "India_000524.jpg"
+  },
+  {
+    "file": "D20_05.jpg",
+    "true_class": "D20",
+    "thai_name": "รอยแตกแบบหนังจระเข้",
+    "source_image": "India_002497.jpg"
+  },
+  {
+    "file": "D40_01.jpg",
+    "true_class": "D40",
+    "thai_name": "หลุมบ่อ",
+    "source_image": "India_004441.jpg"
+  },
+  {
+    "file": "D40_02.jpg",
+    "true_class": "D40",
+    "thai_name": "หลุมบ่อ",
+    "source_image": "India_002426.jpg"
+  },
+  {
+    "file": "D40_03.jpg",
+    "true_class": "D40",
+    "thai_name": "หลุมบ่อ",
+    "source_image": "India_009144.jpg"
+  },
+  {
+    "file": "D40_04.jpg",
+    "true_class": "D40",
+    "thai_name": "หลุมบ่อ",
+    "source_image": "India_000945.jpg"
+  },
+  {
+    "file": "D40_05.jpg",
+    "true_class": "D40",
+    "thai_name": "หลุมบ่อ",
+    "source_image": "India_001056.jpg"
+  }
+]

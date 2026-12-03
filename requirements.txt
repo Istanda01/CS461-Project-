@@ -1,0 +1,7 @@
+tensorflow==2.21.0
+fastapi>=0.115
+uvicorn>=0.30
+python-multipart>=0.0.9
+numpy>=1.26
+pillow>=10
+httpx2>=2.17

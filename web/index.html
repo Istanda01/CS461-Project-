@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RoadScope · ระบบจำแนกความเสียหายผิวถนน</title>
+  <link rel="stylesheet" href="/static/styles.css?v=3" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button id="btn-home" class="brand brand-home" type="button" aria-label="กลับสู่หน้าแรกของ RoadScope">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19L9 5" />
+            <path d="M20 19L15 5" />
+            <path d="M12 6v2" />
+            <path d="M12 11v2" />
+            <path d="M12 16v3" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">RoadScope <span class="brand-pill">AI ตรวจสภาพผิวถนน</span></div>
+          <div class="brand-sub">จำแนก 4 ประเภทความเสียหาย • MobileNetV2</div>
+        </div>
+      </button>
+
+      <div class="tools-menu">
+        <button id="btn-tools-menu" class="btn btn-outline btn-sm" type="button" aria-expanded="false" aria-controls="nav-tools">
+          เครื่องมืออื่น ๆ
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 10 5 5 5-5"/></svg>
+        </button>
+        <nav id="nav-tools" class="nav-tabs hidden" role="tablist" aria-label="เครื่องมืออื่น ๆ">
+          <button class="nav-tab" data-tab="master" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><rect x="7" y="3" width="10" height="8" rx="2"/><path d="M12 11v6"/></svg>
+            รายงานสะสม
+          </button>
+          <button class="nav-tab" data-tab="survey" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h8"/></svg>
+            งานสำรวจ Excel
+          </button>
+          <button class="nav-tab" data-tab="guide" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            คู่มือและโมเดล
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+    <!-- TAB 1: GUIDED IMAGE INSPECTION -->
+    <section id="tab-inspect" class="tab-panel active">
+      <section id="inspect-welcome" class="inspect-screen active" aria-labelledby="welcome-title">
+        <div class="welcome-hero">
+          <div class="welcome-copy">
+            <span class="welcome-eyebrow"><span class="model-pill-dot" aria-hidden="true"></span> AI ROAD INSPECTION</span>
+            <h1 id="welcome-title">สำรวจสภาพถนน<br />ให้ชัดเจนขึ้นด้วย RoadScope</h1>
+            <p>อัปโหลดภาพถนน เลือกจุดที่เสียหาย แล้วให้ AI ช่วยวิเคราะห์ พร้อมผลที่ตรวจสอบและส่งออกรายงานได้</p>
+            <button id="btn-start-inspection" class="btn btn-primary btn-lg" type="button">
+              เริ่มตรวจภาพ
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+            </button>
+            <div class="welcome-support">รองรับ JPG / PNG · เลือกได้หลายภาพ · มีภาพตัวอย่างให้ทดลอง</div>
+          </div>
+          <div class="welcome-road-art" aria-hidden="true">
+            <svg viewBox="0 0 600 390" fill="none">
+              <rect width="600" height="390" rx="24" fill="#183c3b"/>
+              <circle cx="500" cy="65" r="112" fill="#1e5550" opacity=".55"/>
+              <path d="M0 265c123-73 207-68 308-30 98 37 178 31 292-29v184H0z" fill="#132f30"/>
+              <path d="M0 127c100 38 183 32 291-5 110-38 209-23 309 11v100c-117 51-206 54-303 21-111-37-191-39-297 8z" fill="#315250"/>
+              <path d="m251 0-34 390m127-390 29 390" stroke="#e8dfa8" stroke-width="5" stroke-dasharray="27 22" opacity=".78"/>
+              <path d="m82 239 22-13 18 10 19-20 18 8 20-18 17 10 18-21 20 9 18-17 18 8 21-17 19 10 17-17 19 10 18-15 20 9 20-14 17 11 21-12 18 14 19-10 18 14 17-7 16 15" stroke="#75dfb9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="77" y="189" width="355" height="117" rx="12" stroke="#75dfb9" stroke-width="2" stroke-dasharray="9 7" opacity=".78"/>
+              <rect x="28" y="27" width="174" height="34" rx="17" fill="#102929" fill-opacity=".85"/>
+              <circle cx="47" cy="44" r="5" fill="#75dfb9"/>
+              <text x="61" y="49" fill="#eaf7f1" font-size="12" font-family="sans-serif" letter-spacing="1">ROADSCOPE AI</text>
+              <rect x="352" y="307" width="217" height="48" rx="14" fill="#fff" fill-opacity=".96"/>
+              <circle cx="378" cy="331" r="8" fill="#0f766e" fill-opacity=".16"/>
+              <circle cx="378" cy="331" r="4" fill="#0f766e"/>
+              <text x="395" y="329" fill="#173238" font-size="12" font-family="sans-serif" font-weight="700">วิเคราะห์ภาพถนน</text>
+              <text x="395" y="344" fill="#71858a" font-size="10" font-family="sans-serif">AI-assisted inspection</text>
+            </svg>
+          </div>
+        </div>
+        <div class="welcome-details">
+          <div class="welcome-detail">
+            <span class="welcome-detail-number">01</span>
+            <div><strong>เลือกและครอบตัดภาพ</strong><span>โฟกัสบริเวณความเสียหาย หรือเลือกภาพตัวอย่าง</span></div>
+          </div>
+          <div class="welcome-detail">
+            <span class="welcome-detail-number">02</span>
+            <div><strong>ตรวจผลจาก AI</strong><span>ดูประเภทความเสียหาย คะแนน และระดับความมั่นใจ</span></div>
+          </div>
+          <div class="welcome-detail">
+            <span class="welcome-detail-number">03</span>
+            <div><strong>บันทึกหรือส่งออกรายงาน</strong><span>จัดเก็บผลตรวจเป็นไฟล์ที่นำไปใช้งานต่อได้</span></div>
+          </div>
+        </div>
+        <div class="welcome-model-note">
+          <span class="model-pill-dot" aria-hidden="true"></span>
+          ใช้ MobileNetV2 จำแนกความเสียหาย 4 ประเภท
+          <span class="welcome-class-chip" style="--c:#2563EB">D00</span>
+          <span class="welcome-class-chip" style="--c:#D97706">D10</span>
+          <span class="welcome-class-chip" style="--c:#7C3AED">D20</span>
+          <span class="welcome-class-chip" style="--c:#DC2626">D40</span>
+        </div>
+      </section>
+
+      <section id="inspect-select" class="inspect-screen" aria-labelledby="select-title">
+      <div class="inspect-intro">
+        <div class="inspect-intro-copy">
+          <div class="inspect-eyebrow">ตรวจภาพถนน <span>/</span> เลือกภาพ</div>
+          <h1>เลือกภาพและครอบตัดบริเวณที่เสียหาย</h1>
+          <p>เลือกหนึ่งภาพ หลายภาพ หรือชุดภาพตัวอย่างเพื่อเริ่มตรวจสอบ</p>
+        </div>
+        <button id="btn-back-welcome" class="btn btn-ghost btn-sm" type="button">← หน้าแรก</button>
+        <div class="model-pill" aria-label="โมเดล MobileNetV2 รองรับ 4 คลาสความเสียหาย">
+          <span class="model-pill-dot" aria-hidden="true"></span>
+          <span>MobileNetV2</span>
+          <span class="model-pill-divider" aria-hidden="true"></span>
+          <span>4 คลาสความเสียหาย</span>
+        </div>
+      </div>
+
+      <ol class="inspect-steps" aria-label="ขั้นตอนการตรวจภาพ">
+        <li class="inspect-step active">
+          <span class="inspect-step-number">1</span>
+          <span class="inspect-step-copy"><strong>เลือกและครอบตัดภาพ</strong><small>อัปโหลดภาพหรือเลือกภาพตัวอย่าง</small></span>
+        </li>
+        <li class="inspect-step">
+          <span class="inspect-step-number">2</span>
+          <span class="inspect-step-copy"><strong>วิเคราะห์และตรวจผล</strong><small>ตรวจทานผลและส่งออกรายงาน</small></span>
+        </li>
+      </ol>
+
+      <div class="inspect-grid">
+        <div class="card inspect-card">
+          <div class="card-head">
+            <div class="inspect-card-title">
+              <span class="inspect-card-kicker">STEP 01 / INPUT</span>
+              <h2>ภาพสำหรับตรวจสอบ</h2>
+              <p class="muted small">เพิ่มภาพถนนหรือเลือกจากชุดตัวอย่าง</p>
+            </div>
+            <div class="source-switch">
+              <button id="btn-mode-upload" class="seg-btn active" type="button">อัปโหลดภาพ</button>
+              <button id="btn-mode-sample" class="seg-btn" type="button">ภาพตัวอย่างทดสอบ</button>
+            </div>
+          </div>
+
+          <div id="panel-upload">
+            <div id="dropzone" class="dropzone" tabindex="0">
+              <input id="file-input" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" multiple hidden />
+              <input id="folder-input" type="file" webkitdirectory directory multiple hidden />
+              <div class="dropzone-icon">
+                <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <div class="dropzone-title">ลากภาพหรือโฟลเดอร์มาวางที่นี่</div>
+              <div class="dropzone-sub">รองรับ JPG / PNG • สูงสุด 10 MB ต่อภาพ</div>
+              <div class="btn-group wrap" style="margin-top:6px">
+                <button id="btn-pick-files" class="btn btn-outline btn-sm" type="button">เลือกไฟล์ภาพ</button>
+                <button id="btn-pick-folder" class="btn btn-outline btn-sm" type="button">เลือกทั้งโฟลเดอร์</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="panel-sample" class="hidden">
+            <div class="sample-toolbar">
+              <select id="sample-set-select" class="input"></select>
+              <span id="sample-set-desc" class="muted small"></span>
+            </div>
+            <div id="sample-gallery" class="sample-gallery"></div>
+          </div>
+
+          <div id="inspect-preview-placeholder" class="inspect-preview-placeholder" aria-hidden="true">
+            <svg viewBox="0 0 520 230" fill="none">
+              <rect width="520" height="230" rx="14" fill="#263436"/>
+              <path d="M0 166c89-40 160-39 251-9 85 28 174 23 269-19v92H0z" fill="#202c2e"/>
+              <path d="M0 67c87 28 151 25 245-2 101-30 184-19 275 13v73c-108 34-182 41-270 12-91-30-158-27-250 7z" fill="#3c4849"/>
+              <path d="M224 0 207 230m89-230 17 230" stroke="#e9dfa6" stroke-width="4" stroke-dasharray="19 15" opacity=".8"/>
+              <path d="m93 134 16-10 12 7 15-17 13 7 14-14 16 6 13-13 12 7 14-15 13 8 14-12 13 7 13-12 15 8 14-10 16 8 14-9 16 10" stroke="#79d6b8" stroke-width="2.5" stroke-dasharray="7 6" stroke-linecap="round" stroke-linejoin="round" opacity=".82"/>
+              <rect x="83" y="95" width="270" height="83" rx="9" stroke="#79d6b8" stroke-width="2" stroke-dasharray="7 5" opacity=".72"/>
+              <rect x="18" y="18" width="144" height="28" rx="14" fill="#172425" fill-opacity=".72"/>
+              <circle cx="33" cy="32" r="4" fill="#79d6b8"/>
+              <text x="45" y="36" fill="#eaf4f1" font-size="11" font-family="sans-serif">ROAD DAMAGE PREVIEW</text>
+            </svg>
+            <span>ภาพที่เลือกจะแสดงที่นี่</span>
+          </div>
+
+          <div id="queue-section" class="queue-section hidden">
+            <div class="queue-head">
+              <h3 id="queue-title">ภาพที่เลือก (0)</h3>
+              <button id="btn-clear-queue" class="btn btn-ghost btn-sm" type="button">ล้างทั้งหมด</button>
+            </div>
+            <div id="queue-list" class="queue-list"></div>
+          </div>
+
+          <div id="inspect-progress" class="progress-box hidden">
+            <div class="progress-top">
+              <span id="inspect-progress-text" class="small">กำลังวิเคราะห์...</span>
+              <span id="inspect-progress-pct" class="small" style="font-weight:700">0%</span>
+            </div>
+            <div class="prob-bar-bg"><div id="inspect-progress-fill" class="prob-bar-fill" style="width:0%"></div></div>
+          </div>
+
+          <div class="action-bar inspect-action-bar">
+            <button id="btn-analyze-images" class="btn btn-primary btn-lg" type="button" disabled>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              วิเคราะห์ภาพ
+            </button>
+            <span class="muted small">เคล็ดลับ: หากเป็นภาพมุมกว้าง กดปุ่ม “ครอบตัด” บนภาพก่อนวิเคราะห์</span>
+          </div>
+        </div>
+      </div>
+      </section>
+
+      <section id="inspect-results-screen" class="inspect-screen" aria-labelledby="results-title">
+        <div class="inspect-intro">
+          <div class="inspect-intro-copy">
+            <div class="inspect-eyebrow">ตรวจภาพถนน <span>/</span> ผลวิเคราะห์</div>
+            <h1 id="results-title">ตรวจทานผลการวิเคราะห์</h1>
+            <p>ผลลัพธ์เป็นคำแนะนำจาก AI โปรดตรวจสอบก่อนบันทึกหรือส่งออก</p>
+          </div>
+          <button id="btn-back-to-images" class="btn btn-ghost btn-sm" type="button">← กลับไปแก้ไขภาพ</button>
+        </div>
+        <ol class="inspect-steps" aria-label="ขั้นตอนการตรวจภาพ">
+          <li class="inspect-step complete">
+            <span class="inspect-step-number">✓</span>
+            <span class="inspect-step-copy"><strong>เลือกและครอบตัดภาพ</strong><small>ภาพพร้อมสำหรับวิเคราะห์</small></span>
+          </li>
+          <li class="inspect-step active">
+            <span class="inspect-step-number">2</span>
+            <span class="inspect-step-copy"><strong>วิเคราะห์และตรวจผล</strong><small>ตรวจทานผลและส่งออกรายงาน</small></span>
+          </li>
+        </ol>
+
+        <div class="card inspect-card inspect-results-card">
+          <div class="card-head">
+            <div class="inspect-card-title">
+              <span class="inspect-card-kicker">STEP 02 / REVIEW</span>
+              <h2>ผลวิเคราะห์</h2>
+              <p class="muted small">ตรวจสอบคำแนะนำจาก AI ก่อนบันทึก</p>
+            </div>
+            <div id="result-exports" class="btn-group wrap hidden">
+              <button id="btn-save-master" class="btn btn-primary btn-sm" type="button">บันทึกลงไฟล์หลัก (.xlsx เดียว)</button>
+              <button id="btn-export-xlsx" class="btn btn-outline btn-sm" type="button">โหลดเฉพาะรอบนี้ (.xlsx)</button>
+              <button id="btn-export-csv" class="btn btn-outline btn-sm" type="button">CSV</button>
+              <button id="btn-export-json" class="btn btn-outline btn-sm" type="button">JSON</button>
+            </div>
+          </div>
+          <div id="inspect-summary" class="summary-strip hidden"></div>
+          <div id="inspect-results" class="results-area">
+            <div class="empty-state inspect-empty-state">
+              <div class="inspect-empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none">
+                  <circle cx="21" cy="21" r="11" stroke="currentColor" stroke-width="2.2"/>
+                  <path d="m29 29 9 9M15 22h12M21 16v12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="empty-title">ผลวิเคราะห์จะแสดงที่นี่</div>
+              <div class="empty-sub">เพิ่มภาพทางซ้าย แล้วกด “วิเคราะห์ภาพ” เพื่อเริ่มต้น</div>
+            </div>
+          </div>
+          <div class="inspect-model-caution">
+            <span class="inspect-caution-icon" aria-hidden="true">!</span>
+            <div>
+              <strong>ข้อควรทราบ</strong>
+              <span>โมเดลไม่มีคลาส “ถนนปกติ” โปรดตรวจทานผลทุกครั้ง</span>
+            </div>
+          </div>
+          <div class="action-bar inspect-results-actions">
+            <button id="btn-results-back" class="btn btn-outline" type="button">← กลับไปแก้ไขภาพ</button>
+            <button id="btn-start-over" class="btn btn-primary" type="button">เริ่มตรวจรอบใหม่</button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- TAB 2: EXCEL SURVEY WORKFLOW -->
+    <section id="tab-survey" class="tab-panel">
+      <div class="stepper" id="survey-stepper">
+        <button class="step-pill active" data-step="1" type="button"><span>1</span> นำเข้า Excel</button>
+        <button class="step-pill" data-step="2" type="button"><span>2</span> ตรวจข้อมูล</button>
+        <button class="step-pill" data-step="3" type="button"><span>3</span> วิเคราะห์และตรวจทาน</button>
+        <button class="step-pill" data-step="4" type="button"><span>4</span> ส่งออกรายงาน</button>
+      </div>
+
+      <!-- STEP 1 -->
+      <div id="survey-step-1" class="survey-step-panel active">
+        <div class="two-col">
+          <div class="card">
+            <h2>นำเข้าไฟล์สำรวจถนน (.xlsx)</h2>
+            <p class="muted">อัปโหลดไฟล์ Excel ที่ฝังภาพและตำแหน่งสถานที่ หรือทดลองใช้ไฟล์ตัวอย่างของระบบได้ทันที</p>
+            <label id="excel-dropzone" class="dropzone" for="excel-input">
+              <input id="excel-input" type="file" accept=".xlsx" hidden />
+              <div class="dropzone-icon">
+                <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg>
+              </div>
+              <div class="dropzone-title">วางไฟล์ .xlsx ที่นี่ หรือคลิกเพื่อเลือกไฟล์</div>
+              <div class="dropzone-sub">รองรับสูงสุด 100 รายการ • ขนาดไฟล์ไม่เกิน 50 MB</div>
+            </label>
+            <div class="btn-row wrap">
+              <button id="btn-load-example" class="btn btn-primary" type="button">ทดลองใช้งานด้วยไฟล์ตัวอย่าง (4 รายการ)</button>
+              <a class="btn btn-outline" href="/api/survey/template" download>ดาวน์โหลดแบบฟอร์ม (.xlsx)</a>
+              <a class="btn btn-ghost" href="/api/survey/example" download>ดาวน์โหลดไฟล์ตัวอย่าง</a>
+            </div>
+          </div>
+
+          <div class="card soft-card">
+            <h3>เตรียมไฟล์ Excel อย่างไรให้ผ่านทันที?</h3>
+            <ol class="guide-list">
+              <li>ใช้ชีตชื่อ <strong>สำรวจถนน</strong> และคงหัวตารางคอลัมน์ A–G ตามแบบฟอร์ม</li>
+              <li>ใส่ <strong>รหัสรายการ</strong> ไม่ซ้ำกัน และกรอกชื่อถนน จุดสังเกต หรือพิกัด Lat/Lon</li>
+              <li>แทรกภาพด้วย <strong>Insert → Pictures → Place over Cells</strong></li>
+              <li>วางมุมซ้ายบนของภาพให้อยู่ใน <strong>คอลัมน์ B</strong> ตรงแถวรายการ (1 ภาพต่อ 1 แถว)</li>
+              <li>บันทึกเป็นไฟล์ <code>.xlsx</code> แล้วนำเข้ามาตรวจบนหน้านี้</li>
+            </ol>
+            <div class="info-banner">ใช้ภาพที่เน้นจุดเสียหายเฉพาะจุด ระบบจะทำนายเบื้องต้นให้เจ้าหน้าที่ยืนยันก่อนส่งออกรายงาน</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div id="survey-step-2" class="survey-step-panel">
+        <div class="kpi-grid" id="survey-kpis-2"></div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>ตรวจสอบภาพและข้อมูลสถานที่</h2>
+              <div id="survey-file-label" class="muted small"></div>
+            </div>
+            <div class="btn-group">
+              <button id="btn-back-import" class="btn btn-outline" type="button">นำเข้าไฟล์ใหม่</button>
+              <button id="btn-analyze-survey" class="btn btn-primary" type="button">วิเคราะห์รายการที่พร้อม</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>แถว</th>
+                  <th>ภาพ</th>
+                  <th>รหัส</th>
+                  <th>ชื่อถนน / สถานที่</th>
+                  <th>จุดสังเกต</th>
+                  <th>พิกัด</th>
+                  <th>สถานะ</th>
+                  <th>จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="survey-validate-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div id="survey-step-3" class="survey-step-panel">
+        <div class="kpi-grid" id="survey-kpis-3"></div>
+        <div class="card dashboard-card">
+          <div class="dashboard-grid">
+            <div class="donut-wrap" id="survey-donut"></div>
+            <div class="dist-wrap">
+              <h3>สัดส่วนประเภทความเสียหายที่พบ</h3>
+              <div id="survey-dist-bars" class="dist-bars"></div>
+              <div id="survey-lowconf-note" class="muted small"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="review-toolbar">
+            <div class="filter-group">
+              <label class="small muted">กรองประเภท
+                <select id="filter-class" class="input input-sm">
+                  <option value="ALL">ทั้งหมด</option>
+                  <option value="D00">D00 รอยแตกตามยาว</option>
+                  <option value="D10">D10 รอยแตกตามขวาง</option>
+                  <option value="D20">D20 รอยแตกหนังจระเข้</option>
+                  <option value="D40">D40 หลุมบ่อ</option>
+                </select>
+              </label>
+              <label class="small muted">กรองสถานะ
+                <select id="filter-status" class="input input-sm">
+                  <option value="ALL">ทั้งหมด</option>
+                  <option value="รอตรวจทาน">รอตรวจทาน</option>
+                  <option value="ยืนยันแล้ว">ยืนยันแล้ว</option>
+                  <option value="ข้อมูลไม่ครบ">ข้อมูลไม่ครบ</option>
+                  <option value="พร้อมวิเคราะห์">พร้อมวิเคราะห์</option>
+                </select>
+              </label>
+            </div>
+            <div class="btn-group">
+              <button id="btn-to-step2" class="btn btn-outline btn-sm" type="button">กลับไปแก้ไข / วิเคราะห์เพิ่ม</button>
+              <button id="btn-to-step4" class="btn btn-primary btn-sm" type="button">ไปหน้าส่งออกรายงาน →</button>
+            </div>
+          </div>
+
+          <div class="review-split">
+            <div id="review-list" class="review-list"></div>
+            <div id="review-detail" class="review-detail"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 4 -->
+      <div id="survey-step-4" class="survey-step-panel">
+        <div class="card export-card">
+          <h2>ส่งออกรายงานผลการสำรวจ (.xlsx)</h2>
+          <p class="muted">ไฟล์รายงานจะเก็บทั้งภาพความเสียหาย, สถานที่, พิกัด, ผลทำนายจาก AI และผลที่เจ้าหน้าที่ยืนยันแยกคอลัมน์ชัดเจน</p>
+          <div class="export-options">
+            <label class="radio-card">
+              <input type="radio" name="export-kind" value="confirmed" checked />
+              <div>
+                <strong>เฉพาะรายการที่ยืนยันแล้ว (<span id="export-confirmed-count">0</span> รายการ)</strong>
+                <div class="muted small">เหมาะสำหรับรายงานสรุปที่เป็นทางการ</div>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="export-kind" value="all" />
+              <div>
+                <strong>ทุกแถวรวมรายการค้าง (<span id="export-all-count">0</span> รายการ)</strong>
+                <div class="muted small">ระบุสถานะและรายการที่ยังต้องแก้ไขลงในไฟล์ด้วย</div>
+              </div>
+            </label>
+          </div>
+          <div class="btn-row">
+            <button id="btn-back-review" class="btn btn-outline" type="button">← กลับไปตรวจทาน</button>
+            <button id="btn-download-report" class="btn btn-primary btn-lg" type="button">ดาวน์โหลดรายงาน Excel (.xlsx)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: MASTER ACCUMULATED REPORT -->
+    <section id="tab-master" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>รายงานสะสมไฟล์หลัก (RoadScope_master.xlsx)</h2>
+            <div id="master-meta" class="muted small">ยังไม่มีข้อมูลในไฟล์หลัก</div>
+          </div>
+          <div class="btn-group wrap">
+            <a id="btn-download-master" class="btn btn-primary btn-sm hidden" href="/api/master/download" download>ดาวน์โหลดไฟล์หลัก (.xlsx)</a>
+            <label id="master-merge-label" class="btn btn-outline btn-sm" style="cursor:pointer">
+              นำไฟล์ .xlsx เดิมมาต่อเพิ่ม
+              <input id="master-merge-input" type="file" accept=".xlsx" hidden />
+            </label>
+            <button id="btn-copy-view-link" class="btn btn-ghost btn-sm" type="button">คัดลอกลิงก์หน้าดูรายงาน</button>
+          </div>
+        </div>
+        <div id="master-kpis" class="kpi-grid"></div>
+        <div class="summary-strip">
+          <div class="review-toolbar" style="border-bottom:none;margin-bottom:0;padding-bottom:0">
+            <div id="master-class-chips" class="summary-chips"></div>
+            <div class="filter-group">
+              <select id="master-status-filter" class="input input-sm">
+                <option value="ALL">สถานะ: ทั้งหมด</option>
+                <option value="รอซ่อม">รอซ่อม</option>
+                <option value="กำลังซ่อม">กำลังซ่อม</option>
+                <option value="ซ่อมแล้ว">ซ่อมแล้ว</option>
+              </select>
+              <select id="master-conf-filter" class="input input-sm">
+                <option value="ALL">ความมั่นใจ: ทั้งหมด</option>
+                <option value="LOW">เฉพาะความมั่นใจต่ำ (&lt; 50%)</option>
+                <option value="OK">เฉพาะมั่นใจปกติ (≥ 50%)</option>
+              </select>
+              <input id="master-search" class="input input-sm" placeholder="ค้นหารหัส / ความเสียหาย..." />
+            </div>
+          </div>
+        </div>
+        <div class="table-wrap" style="margin-top:12px">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>รหัสรายการ</th>
+                <th>ภาพความเสียหาย</th>
+                <th>ความเสียหาย</th>
+                <th>ความมั่นใจ</th>
+                <th>สถานะ</th>
+                <th>วันที่บันทึก</th>
+                <th id="master-action-col">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="master-tbody"></tbody>
+          </table>
+        </div>
+        <div id="master-share-note" class="info-banner" style="margin-top:16px">
+          <strong>วิธีแชร์ให้คนอื่นอยู่คนละที่เปิดดูได้:</strong>
+          1) กด <strong>ดาวน์โหลดไฟล์หลัก (.xlsx)</strong> หรือวางโฟลเดอร์ <code>exports/</code> ไว้บน <strong>Google Drive / OneDrive</strong> แล้วแชร์ลิงก์ไฟล์ให้คนอื่นเปิดดูได้ตลอดแม้ปิดเครื่อง •
+          2) หรือใช้ลิงก์หน้าดูรายงาน <code>/view</code> เมื่อเปิดเว็บออนไลน์/ผ่าน Tunnel
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: GUIDE & MODEL INFO -->
+    <section id="tab-guide" class="tab-panel">
+      <div class="card">
+        <h2>4 ประเภทความเสียหายที่โมเดลรองรับ</h2>
+        <div id="guide-classes" class="class-guide-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>ประสิทธิภาพของโมเดลปัจจุบัน (TensorFlow / Keras MobileNetV2)</h2>
+          <div class="btn-group">
+            <a class="btn btn-outline btn-sm" href="/api/download/handoff" download>เอกสารโมเดล (HANDOFF.md)</a>
+            <a class="btn btn-outline btn-sm" href="/api/download/model-card" download>Model Card (JSON)</a>
+          </div>
+        </div>
+        <div id="guide-metrics" class="kpi-grid"></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>รหัส</th>
+                <th>ประเภท</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1-Score</th>
+                <th>จำนวนภาพทดสอบ</th>
+              </tr>
+            </thead>
+            <tbody id="guide-class-table"></tbody>
+          </table>
+        </div>
+        <div class="info-banner" style="margin-top:16px">
+          <strong>ข้อควรทราบ:</strong> โมเดลฝึกจากภาพตัดเฉพาะจุดเสียหาย (RDD2022: India, Czech, Japan) ไม่มีคลาส “ถนนปกติ” ภาพทั่วไปจะถูกจัดเข้าหนึ่งใน 4 คลาสเสมอ และหากความมั่นใจต่ำกว่า 50% ระบบจะแจ้งเตือนให้เจ้าหน้าที่ตรวจสอบด้วยตนเอง
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- CROPPER MODAL -->
+  <div id="crop-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="crop-modal-title">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-head">
+        <div>
+          <h3 id="crop-modal-title">ครอบตัดเฉพาะจุดที่เสียหาย</h3>
+          <div class="muted small">คลิกค้างแล้วลากบนภาพเพื่อเลือกกรอบความเสียหาย • ขนาดแนะนำ ≥ 50 × 50 พิกเซล</div>
+        </div>
+        <button id="crop-close" class="icon-btn" type="button" aria-label="ปิด">✕</button>
+      </div>
+      <div class="crop-stage-wrap">
+        <canvas id="crop-canvas"></canvas>
+      </div>
+      <div class="modal-foot">
+        <div id="crop-dims" class="muted small">ยังไม่ได้ลากกรอบ (จะใช้ภาพทั้งหมด)</div>
+        <div class="btn-group wrap">
+          <button id="crop-delete" class="btn btn-danger hidden" type="button">ลบภาพนี้</button>
+          <button id="crop-reset" class="btn btn-ghost" type="button">รีเซ็ตกรอบ</button>
+          <button id="crop-apply" class="btn btn-outline" type="button">บันทึกภาพที่ครอบตัด</button>
+          <button id="crop-analyze" class="btn btn-primary" type="button">ครอบและวิเคราะห์ทันที</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SURVEY ROW EDIT MODAL -->
+  <div id="edit-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3 id="edit-modal-title">แก้ไขข้อมูลรายการ</h3>
+        <button id="edit-close" class="icon-btn" type="button" aria-label="ปิด">✕</button>
+      </div>
+      <form id="edit-form" class="modal-form">
+        <input type="hidden" id="edit-key" />
+        <div class="form-grid">
+          <label>รหัสรายการ * <input id="edit-record-id" class="input" required /></label>
+          <label>ชื่อถนน / สถานที่ <input id="edit-road" class="input" /></label>
+          <label>จุดสังเกต <input id="edit-landmark" class="input" /></label>
+          <div class="two-mini">
+            <label>ละติจูด <input id="edit-lat" class="input" placeholder="13.7563" /></label>
+            <label>ลองจิจูด <input id="edit-lon" class="input" placeholder="100.5018" /></label>
+          </div>
+          <label>หมายเหตุสำรวจ <textarea id="edit-note" class="input" rows="2"></textarea></label>
+          <label>เปลี่ยนภาพของรายการนี้ (JPG/PNG ถ้าต้องการ) <input id="edit-file" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" class="input" /></label>
+        </div>
+        <div class="modal-foot">
+          <button id="edit-cancel" class="btn btn-ghost" type="button">ยกเลิก</button>
+          <button class="btn btn-primary" type="submit">บันทึกข้อมูล</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/app.js?v=3"></script>
+</body>
+</html>

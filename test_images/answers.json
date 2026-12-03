@@ -1,0 +1,74 @@
+[
+  {
+    "file": "D00_01.jpg",
+    "true_class": "D00",
+    "thai_name": "รอยแตกตามแนวยาว",
+    "source_image": "Czech_001355.jpg"
+  },
+  {
+    "file": "D00_02.jpg",
+    "true_class": "D00",
+    "thai_name": "รอยแตกตามแนวยาว",
+    "source_image": "India_004497.jpg"
+  },
+  {
+    "file": "D00_03.jpg",
+    "true_class": "D00",
+    "thai_name": "รอยแตกตามแนวยาว",
+    "source_image": "Czech_000532.jpg"
+  },
+  {
+    "file": "D10_01.jpg",
+    "true_class": "D10",
+    "thai_name": "รอยแตกตามแนวขวาง",
+    "source_image": "Czech_002231.jpg"
+  },
+  {
+    "file": "D10_02.jpg",
+    "true_class": "D10",
+    "thai_name": "รอยแตกตามแนวขวาง",
+    "source_image": "India_007132.jpg"
+  },
+  {
+    "file": "D10_03.jpg",
+    "true_class": "D10",
+    "thai_name": "รอยแตกตามแนวขวาง",
+    "source_image": "Czech_000508.jpg"
+  },
+  {
+    "file": "D20_01.jpg",
+    "true_class": "D20",
+    "thai_name": "รอยแตกแบบหนังจระเข้",
+    "source_image": "India_006640.jpg"
+  },
+  {
+    "file": "D20_02.jpg",
+    "true_class": "D20",
+    "thai_name": "รอยแตกแบบหนังจระเข้",
+    "source_image": "India_006656.jpg"
+  },
+  {
+    "file": "D20_03.jpg",
+    "true_class": "D20",
+    "thai_name": "รอยแตกแบบหนังจระเข้",
+    "source_image": "India_003262.jpg"
+  },
+  {
+    "file": "D40_01.jpg",
+    "true_class": "D40",
+    "thai_name": "หลุมบ่อ",
+    "source_image": "India_003251.jpg"
+  },
+  {
+    "file": "D40_02.jpg",
+    "true_class": "D40",
+    "thai_name": "หลุมบ่อ",
+    "source_image": "India_007147.jpg"
+  },
+  {
+    "file": "D40_03.jpg",
+    "true_class": "D40",
+    "thai_name": "หลุมบ่อ",
+    "source_image": "India_006691.jpg"
+  }
+]

@@ -1,0 +1,280 @@
+{
+  "generated_with": {
+    "script": "export/predict.py (load_model + predict on the file path)",
+    "tensorflow": "2.21.0",
+    "keras": "3.15.1",
+    "device": "CPU (AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD)",
+    "model": "road_scope_mobilenetv2.keras",
+    "date": "2026-11-23T18:21:53"
+  },
+  "tolerance": {
+    "probs_abs": 0.0001,
+    "note": "Labels must match exactly. Probabilities were generated on CPU; a GPU or the TFLite file can differ more (see HANDOFF.md) - use verify_export.py --tol for those."
+  },
+  "images": [
+    {
+      "file": "sample_images/D00_1_India_000052_25.jpg",
+      "true_label": "D00",
+      "country": "India",
+      "size_wh": [
+        150,
+        146
+      ],
+      "label": "D00",
+      "name": "Longitudinal Crack",
+      "name_th": "รอยแตกตามยาว",
+      "confidence": 0.6691097617149353,
+      "probs": {
+        "D00": 0.6691097617149353,
+        "D10": 4.56073867098894e-05,
+        "D20": 0.33037880063056946,
+        "D40": 0.00046592438593506813
+      },
+      "low_confidence": false,
+      "evaluation_label": "D00",
+      "max_abs_diff_vs_evaluation": 0.00336
+    },
+    {
+      "file": "sample_images/D00_2_Czech_000183_6894.jpg",
+      "true_label": "D00",
+      "country": "Czech",
+      "size_wh": [
+        48,
+        70
+      ],
+      "label": "D10",
+      "name": "Transverse Crack",
+      "name_th": "รอยแตกตามขวาง",
+      "confidence": 0.5687285661697388,
+      "probs": {
+        "D00": 0.396402508020401,
+        "D10": 0.5687285661697388,
+        "D20": 0.034037575125694275,
+        "D40": 0.0008313572616316378
+      },
+      "low_confidence": false,
+      "evaluation_label": "D10",
+      "max_abs_diff_vs_evaluation": 0.00203
+    },
+    {
+      "file": "sample_images/D00_3_Japan_000034_8625.jpg",
+      "true_label": "D00",
+      "country": "Japan",
+      "size_wh": [
+        64,
+        81
+      ],
+      "label": "D00",
+      "name": "Longitudinal Crack",
+      "name_th": "รอยแตกตามยาว",
+      "confidence": 0.992172360420227,
+      "probs": {
+        "D00": 0.992172360420227,
+        "D10": 0.0036831519100815058,
+        "D20": 0.00414356729015708,
+        "D40": 9.475465958530549e-07
+      },
+      "low_confidence": false,
+      "evaluation_label": "D00",
+      "max_abs_diff_vs_evaluation": 0.000176
+    },
+    {
+      "file": "sample_images/D10_1_India_003401_2372.jpg",
+      "true_label": "D10",
+      "country": "India",
+      "size_wh": [
+        306,
+        52
+      ],
+      "label": "D10",
+      "name": "Transverse Crack",
+      "name_th": "รอยแตกตามขวาง",
+      "confidence": 0.7146432399749756,
+      "probs": {
+        "D00": 0.010054698213934898,
+        "D10": 0.7146432399749756,
+        "D20": 0.1259714961051941,
+        "D40": 0.14933061599731445
+      },
+      "low_confidence": false,
+      "evaluation_label": "D10",
+      "max_abs_diff_vs_evaluation": 0.00856
+    },
+    {
+      "file": "sample_images/D10_2_Czech_000990_7297.jpg",
+      "true_label": "D10",
+      "country": "Czech",
+      "size_wh": [
+        286,
+        52
+      ],
+      "label": "D10",
+      "name": "Transverse Crack",
+      "name_th": "รอยแตกตามขวาง",
+      "confidence": 0.9984719157218933,
+      "probs": {
+        "D00": 0.000284431065665558,
+        "D10": 0.9984719157218933,
+        "D20": 0.0012435968965291977,
+        "D40": 1.0875002232069164e-08
+      },
+      "low_confidence": false,
+      "evaluation_label": "D10",
+      "max_abs_diff_vs_evaluation": 2.54e-05
+    },
+    {
+      "file": "sample_images/D10_3_Japan_000053_8649.jpg",
+      "true_label": "D10",
+      "country": "Japan",
+      "size_wh": [
+        303,
+        53
+      ],
+      "label": "D10",
+      "name": "Transverse Crack",
+      "name_th": "รอยแตกตามขวาง",
+      "confidence": 0.9911171197891235,
+      "probs": {
+        "D00": 0.0007255743839778006,
+        "D10": 0.9911171197891235,
+        "D20": 0.008039620704948902,
+        "D40": 0.00011769929551519454
+      },
+      "low_confidence": false,
+      "evaluation_label": "D10",
+      "max_abs_diff_vs_evaluation": 0.000233
+    },
+    {
+      "file": "sample_images/D20_1_India_000052_24.jpg",
+      "true_label": "D20",
+      "country": "India",
+      "size_wh": [
+        203,
+        158
+      ],
+      "label": "D20",
+      "name": "Alligator Crack",
+      "name_th": "รอยแตกหนังจระเข้",
+      "confidence": 0.9953540563583374,
+      "probs": {
+        "D00": 0.0046449750661849976,
+        "D10": 4.122962025121524e-07,
+        "D20": 0.9953540563583374,
+        "D40": 5.370703775042784e-07
+      },
+      "low_confidence": false,
+      "evaluation_label": "D20",
+      "max_abs_diff_vs_evaluation": 5.61e-05
+    },
+    {
+      "file": "sample_images/D20_2_Czech_000270_6943.jpg",
+      "true_label": "D20",
+      "country": "Czech",
+      "size_wh": [
+        133,
+        71
+      ],
+      "label": "D20",
+      "name": "Alligator Crack",
+      "name_th": "รอยแตกหนังจระเข้",
+      "confidence": 0.999143123626709,
+      "probs": {
+        "D00": 2.4461245629936457e-05,
+        "D10": 4.44206250449497e-07,
+        "D20": 0.999143123626709,
+        "D40": 0.0008320503984577954
+      },
+      "low_confidence": false,
+      "evaluation_label": "D20",
+      "max_abs_diff_vs_evaluation": 3.05e-06
+    },
+    {
+      "file": "sample_images/D20_3_Japan_000004_8584.jpg",
+      "true_label": "D20",
+      "country": "Japan",
+      "size_wh": [
+        587,
+        233
+      ],
+      "label": "D20",
+      "name": "Alligator Crack",
+      "name_th": "รอยแตกหนังจระเข้",
+      "confidence": 0.9999991655349731,
+      "probs": {
+        "D00": 4.704271248101577e-07,
+        "D10": 6.315677314461254e-09,
+        "D20": 0.9999991655349731,
+        "D40": 3.7681252251786646e-07
+      },
+      "low_confidence": false,
+      "evaluation_label": "D20",
+      "max_abs_diff_vs_evaluation": 4.7e-07
+    },
+    {
+      "file": "sample_images/D40_1_India_000017_4.jpg",
+      "true_label": "D40",
+      "country": "India",
+      "size_wh": [
+        89,
+        64
+      ],
+      "label": "D40",
+      "name": "Pothole",
+      "name_th": "หลุมบ่อ",
+      "confidence": 0.9421133995056152,
+      "probs": {
+        "D00": 0.005537129007279873,
+        "D10": 0.00021312075841706246,
+        "D20": 0.052136246114969254,
+        "D40": 0.9421133995056152
+      },
+      "low_confidence": false,
+      "evaluation_label": "D40",
+      "max_abs_diff_vs_evaluation": 0.00431
+    },
+    {
+      "file": "sample_images/D40_2_Czech_000270_6945.jpg",
+      "true_label": "D40",
+      "country": "Czech",
+      "size_wh": [
+        59,
+        54
+      ],
+      "label": "D40",
+      "name": "Pothole",
+      "name_th": "หลุมบ่อ",
+      "confidence": 0.9195473194122314,
+      "probs": {
+        "D00": 0.04370866343379021,
+        "D10": 3.161528366035782e-05,
+        "D20": 0.03671249374747276,
+        "D40": 0.9195473194122314
+      },
+      "low_confidence": false,
+      "evaluation_label": "D40",
+      "max_abs_diff_vs_evaluation": 0.000189
+    },
+    {
+      "file": "sample_images/D40_3_Japan_000081_8697.jpg",
+      "true_label": "D40",
+      "country": "Japan",
+      "size_wh": [
+        49,
+        92
+      ],
+      "label": "D00",
+      "name": "Longitudinal Crack",
+      "name_th": "รอยแตกตามยาว",
+      "confidence": 0.5221917629241943,
+      "probs": {
+        "D00": 0.5221917629241943,
+        "D10": 0.0001678995758993551,
+        "D20": 0.38845646381378174,
+        "D40": 0.08918388187885284
+      },
+      "low_confidence": false,
+      "evaluation_label": "D00",
+      "max_abs_diff_vs_evaluation": 0.00481
+    }
+  ]
+}
